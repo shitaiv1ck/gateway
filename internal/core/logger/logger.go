@@ -1,8 +1,10 @@
 package logger
 
 import (
+	"context"
 	"os"
 
+	"github.com/shitaiv1ck/gateway/internal/core/utils"
 	"go.uber.org/zap"
 	"go.uber.org/zap/zapcore"
 )
@@ -29,4 +31,18 @@ func NewLogger(config Config) (*Logger, error) {
 	return &Logger{
 		Logger: zapLogger,
 	}, nil
+}
+
+func CtxWithLogger(ctx context.Context, log *Logger) context.Context {
+	return context.WithValue(ctx, utils.LogKey, log)
+}
+
+func FromCtx(ctx context.Context) *Logger {
+	return ctx.Value(utils.LogKey).(*Logger)
+}
+
+func (l *Logger) With(fields ...zap.Field) *Logger {
+	return &Logger{
+		Logger: l.Logger.With(fields...),
+	}
 }

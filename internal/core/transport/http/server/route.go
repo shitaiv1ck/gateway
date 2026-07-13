@@ -7,4 +7,5 @@ type Route struct {
 	Path         string
 	Handler      http.HandlerFunc
 	RequiresAuth bool
+	RequiresCSRF bool
 }
