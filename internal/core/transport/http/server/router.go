@@ -31,9 +31,12 @@ func (r *APIRouter) RegisterRoutes(blacklist redis.Blacklist, routes ...Route) {
 	for _, route := range routes {
 		pattern := fmt.Sprintf("%s %s", route.Method, route.Path)
 
-		if route.RequiresAuth {
+		switch {
+		case route.RequiresAuth:
 			r.Handle(pattern, middleware.Auth(blacklist)(route.Handler))
-		} else {
+		case route.RequiresCSRF:
+			r.Handle(pattern, middleware.CSRF()(route.Handler))
+		default:
 			r.Handle(pattern, route.Handler)
 		}
 	}

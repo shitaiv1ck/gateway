@@ -9,14 +9,10 @@ import (
 
 	"github.com/golang-jwt/jwt/v5"
 	errs "github.com/shitaiv1ck/gateway/internal/core/errors"
+	"github.com/shitaiv1ck/gateway/internal/core/logger"
 	"github.com/shitaiv1ck/gateway/internal/core/repository/redis"
+	httpresponse "github.com/shitaiv1ck/gateway/internal/core/transport/http/response"
 	"github.com/shitaiv1ck/gateway/internal/core/utils"
-)
-
-type requestHeader string
-
-const (
-	auth requestHeader = "Authorization"
 )
 
 type authType string
@@ -28,36 +24,39 @@ const (
 func Auth(blacklist redis.Blacklist) Middleware {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			log := logger.FromCtx(r.Context())
+			rw := httpresponse.NewRW(w, log)
+
 			payload := r.Header.Get(string(auth))
 			if payload == "" {
-				w.WriteHeader(http.StatusUnauthorized)
+				rw.ErrorResponse("failed to get auth header", errs.ErrUnauth)
 
 				return
 			}
 
 			token, err := getJWT(payload)
 			if err != nil {
-				w.WriteHeader(http.StatusUnauthorized)
+				rw.ErrorResponse("failed to get jwt", errs.ErrUnauth)
 
 				return
 			}
 
 			jti, userID, err := parseToken(token)
 			if err != nil {
-				w.WriteHeader(http.StatusUnauthorized)
+				rw.ErrorResponse("failed to check jwt in blacklist", err)
 
 				return
 			}
 
 			isBlacklisted, err := blacklist.TokenIsBlacklisted(r.Context(), jti)
 			if err != nil {
-				w.WriteHeader(http.StatusInternalServerError)
+				rw.ErrorResponse("failed to check jwt in blacklist", err)
 
 				return
 			}
 
 			if isBlacklisted {
-				w.WriteHeader(http.StatusUnauthorized)
+				rw.ErrorResponse("invalid jwt token", errs.ErrUnauth)
 
 				return
 			}
@@ -112,4 +111,35 @@ func parseToken(token string) (string, string, error) {
 	}
 
 	return claims.ID, claims.Subject, nil
+}
+
+func CSRF() Middleware {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			log := logger.FromCtx(r.Context())
+			rw := httpresponse.NewRW(w, log)
+
+			csrfFromCookie, err := r.Cookie("csrf_token")
+			if err != nil {
+				rw.ErrorResponse("failed to get csrf token from cookie", errs.ErrUnauth)
+
+				return
+			}
+
+			csrfFromHeader := r.Header.Get(string(csrf))
+			if csrfFromHeader == "" {
+				rw.ErrorResponse("failed to get csrf token from header", errs.ErrUnauth)
+
+				return
+			}
+
+			if csrfFromCookie.Value != csrfFromHeader {
+				rw.ErrorResponse("failed to validate csrf token", errs.ErrUnauth)
+
+				return
+			}
+
+			next.ServeHTTP(w, r)
+		})
+	}
 }

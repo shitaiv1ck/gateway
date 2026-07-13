@@ -6,6 +6,7 @@ import (
 	"net/http"
 
 	"github.com/shitaiv1ck/gateway/internal/core/logger"
+	"github.com/shitaiv1ck/gateway/internal/core/transport/http/middleware"
 )
 
 type HTTPServer struct {
@@ -31,9 +32,17 @@ func (s *HTTPServer) RegisterAPIRouters(routers ...*APIRouter) {
 }
 
 func (s *HTTPServer) Run(ctx context.Context) error {
+	handler := middleware.ChainMiddleware(
+		s.mux,
+		middleware.RequestID(),
+		middleware.Logger(s.log),
+		middleware.Trace(),
+		middleware.Panic(),
+	)
+
 	server := &http.Server{
 		Addr:    s.config.Addr,
-		Handler: s.mux,
+		Handler: handler,
 	}
 
 	errChan := make(chan error)
