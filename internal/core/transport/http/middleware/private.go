@@ -2,6 +2,7 @@ package middleware
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 	"os"
 	"strings"
@@ -43,7 +44,7 @@ func Auth(blacklist redis.Blacklist) Middleware {
 
 			jti, userID, err := parseToken(token)
 			if err != nil {
-				rw.ErrorResponse("failed to check jwt in blacklist", err)
+				rw.ErrorResponse("failed to parse jwt token", err)
 
 				return
 			}
@@ -56,7 +57,7 @@ func Auth(blacklist redis.Blacklist) Middleware {
 			}
 
 			if isBlacklisted {
-				rw.ErrorResponse("invalid jwt token", errs.ErrUnauth)
+				rw.ErrorResponse("jwt token is blacklisted", errs.ErrUnauth)
 
 				return
 			}
@@ -95,7 +96,7 @@ func parseToken(token string) (string, string, error) {
 		return jwtKey, nil
 	})
 	if err != nil {
-		return "", "", err
+		return "", "", fmt.Errorf("%v: %w", err, errs.ErrInvalidJWT)
 	}
 
 	if claims.ID == "" {
