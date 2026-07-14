@@ -9,6 +9,7 @@ import (
 	"github.com/shitaiv1ck/gateway/internal/core/logger"
 	"github.com/shitaiv1ck/gateway/internal/core/repository/redis"
 	httpserver "github.com/shitaiv1ck/gateway/internal/core/transport/http/server"
+	acchttp "github.com/shitaiv1ck/gateway/internal/features/account/transport/http"
 	authhttp "github.com/shitaiv1ck/gateway/internal/features/auth/transport/http"
 )
 
@@ -38,8 +39,12 @@ func main() {
 	log.Debug("init feature auth...")
 	authHTTP := authhttp.NewAuthHTTP(ssoClient)
 
+	log.Debug("init feature account...")
+	accountHTTP := acchttp.NewAccountHTTP(ssoClient)
+
 	router := httpserver.NewAPIRouter(httpserver.ApiVersion1)
 	router.RegisterRoutes(redis, authHTTP.GetRoutes()...)
+	router.RegisterRoutes(redis, accountHTTP.GetRoutes()...)
 
 	log.Debug("init http server...")
 	httpServer := httpserver.NewHTTPServer(httpserver.NewConfigMust(), log)

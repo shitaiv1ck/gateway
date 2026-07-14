@@ -16,6 +16,8 @@ import (
 
 type SsoClient struct {
 	*grpc.ClientConn
+	authClient    ssov1.AuthClient
+	accountClient ssov1.AccountClient
 }
 
 func NewSsoClient(config Config) (*SsoClient, error) {
@@ -28,16 +30,16 @@ func NewSsoClient(config Config) (*SsoClient, error) {
 	}
 
 	return &SsoClient{
-		ClientConn: conn,
+		ClientConn:    conn,
+		authClient:    ssov1.NewAuthClient(conn),
+		accountClient: ssov1.NewAccountClient(conn),
 	}, nil
 }
 
 func (c *SsoClient) Register(ctx context.Context, email string, password string) (int, error) {
-	authClient := ssov1.NewAuthClient(c.ClientConn)
-
 	req := &ssov1.RegisterRequest{Email: email, Password: password}
 
-	resp, err := authClient.Register(ctx, req)
+	resp, err := c.authClient.Register(ctx, req)
 	if err != nil {
 		return -1, getError(err)
 	}
@@ -46,15 +48,13 @@ func (c *SsoClient) Register(ctx context.Context, email string, password string)
 }
 
 func (c *SsoClient) Login(ctx context.Context, email string, password string, appID int) (domain.Session, error) {
-	authClient := ssov1.NewAuthClient(c.ClientConn)
-
 	req := &ssov1.LoginRequest{
 		Email:    email,
 		Password: password,
 		AppId:    int32(appID),
 	}
 
-	resp, err := authClient.Login(ctx, req)
+	resp, err := c.authClient.Login(ctx, req)
 	if err != nil {
 		return domain.Session{}, getError(err)
 	}
@@ -67,14 +67,12 @@ func (c *SsoClient) Login(ctx context.Context, email string, password string, ap
 }
 
 func (c *SsoClient) Refresh(ctx context.Context, refreshToken string, appID int) (domain.Session, error) {
-	authCLient := ssov1.NewAuthClient(c.ClientConn)
-
 	req := &ssov1.RefreshRequest{
 		RefreshToken: refreshToken,
 		AppId:        int32(appID),
 	}
 
-	resp, err := authCLient.Refresh(ctx, req)
+	resp, err := c.authClient.Refresh(ctx, req)
 	if err != nil {
 		return domain.Session{}, getError(err)
 	}
@@ -87,14 +85,42 @@ func (c *SsoClient) Refresh(ctx context.Context, refreshToken string, appID int)
 }
 
 func (c *SsoClient) Logout(ctx context.Context, refreshToken string, accessToken string) error {
-	authClient := ssov1.NewAuthClient(c.ClientConn)
-
 	req := &ssov1.LogoutRequest{
 		RefreshToken: refreshToken,
 		AccessToken:  accessToken,
 	}
 
-	_, err := authClient.Logout(ctx, req)
+	_, err := c.authClient.Logout(ctx, req)
+	if err != nil {
+		return getError(err)
+	}
+
+	return nil
+}
+
+func (c *SsoClient) ChangePassword(ctx context.Context, userID int, oldPassword string, newPassword string) error {
+	req := &ssov1.PasswordRequest{
+		UserId:      int64(userID),
+		OldPassword: oldPassword,
+		NewPassword: newPassword,
+	}
+
+	_, err := c.accountClient.ChangePassword(ctx, req)
+	if err != nil {
+		return getError(err)
+	}
+
+	return nil
+}
+
+func (c *SsoClient) ChangeEmail(ctx context.Context, userID int, password string, newEmail string) error {
+	req := &ssov1.EmailRequest{
+		UserId:   int64(userID),
+		Password: password,
+		NewEmail: newEmail,
+	}
+
+	_, err := c.accountClient.ChangeEmail(ctx, req)
 	if err != nil {
 		return getError(err)
 	}
