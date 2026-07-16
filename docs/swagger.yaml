@@ -1,0 +1,297 @@
+basePath: /api/v1/
+definitions:
+  github_com_shitaiv1ck_gateway_internal_core_transport_http_response.ErrorDTO:
+    properties:
+      error:
+        example: full error message
+        type: string
+      message:
+        example: short error message
+        type: string
+    type: object
+  internal_features_account_transport_http.ChangeEmailRequest:
+    properties:
+      new_email:
+        example: new@new.example
+        type: string
+      password:
+        example: "12345678"
+        type: string
+    type: object
+  internal_features_account_transport_http.ChangePasswordRequest:
+    properties:
+      new_password:
+        example: "87654321"
+        type: string
+      old_password:
+        example: "12345678"
+        type: string
+    type: object
+  internal_features_auth_transport_http.LoginRequest:
+    properties:
+      app_id:
+        example: 1
+        type: integer
+      email:
+        example: example@example.com
+        type: string
+      password:
+        example: "12345678"
+        type: string
+    type: object
+  internal_features_auth_transport_http.LoginResponse:
+    properties:
+      access_token:
+        example: example.example.example
+        type: string
+    type: object
+  internal_features_auth_transport_http.LogoutRequest:
+    properties:
+      access_token:
+        example: example.example.example
+        type: string
+    type: object
+  internal_features_auth_transport_http.RefreshRequest:
+    properties:
+      app_id:
+        example: 1
+        type: integer
+    type: object
+  internal_features_auth_transport_http.RegisterRequest:
+    properties:
+      email:
+        example: example@example.com
+        type: string
+      password:
+        example: "12345678"
+        type: string
+    type: object
+  internal_features_auth_transport_http.RegisterResponse:
+    properties:
+      user_id:
+        example: 1
+        type: integer
+    type: object
+host: localhost:5050
+info:
+  contact: {}
+  description: API Gateway for my some pet-project
+  title: API Gateway
+  version: "1.0"
+paths:
+  /account/change-email:
+    patch:
+      consumes:
+      - application/json
+      description: Change user's email
+      parameters:
+      - description: ChangeEmail's request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/internal_features_account_transport_http.ChangeEmailRequest'
+      - description: JWT token
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      responses:
+        "200":
+          description: Email changed successfully
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_shitaiv1ck_gateway_internal_core_transport_http_response.ErrorDTO'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_shitaiv1ck_gateway_internal_core_transport_http_response.ErrorDTO'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_shitaiv1ck_gateway_internal_core_transport_http_response.ErrorDTO'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/github_com_shitaiv1ck_gateway_internal_core_transport_http_response.ErrorDTO'
+      summary: Change email
+      tags:
+      - account
+  /account/change-password:
+    patch:
+      consumes:
+      - application/json
+      description: Change user's password
+      parameters:
+      - description: ChangePassword's request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/internal_features_account_transport_http.ChangePasswordRequest'
+      - description: JWT-token
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      responses:
+        "200":
+          description: Password changed successfully
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_shitaiv1ck_gateway_internal_core_transport_http_response.ErrorDTO'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_shitaiv1ck_gateway_internal_core_transport_http_response.ErrorDTO'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/github_com_shitaiv1ck_gateway_internal_core_transport_http_response.ErrorDTO'
+      summary: Change password
+      tags:
+      - account
+  /auth/login:
+    post:
+      consumes:
+      - application/json
+      description: Login user in the system
+      parameters:
+      - description: Login's request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/internal_features_auth_transport_http.LoginRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Logged in user successfully
+          schema:
+            $ref: '#/definitions/internal_features_auth_transport_http.LoginResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_shitaiv1ck_gateway_internal_core_transport_http_response.ErrorDTO'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_shitaiv1ck_gateway_internal_core_transport_http_response.ErrorDTO'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/github_com_shitaiv1ck_gateway_internal_core_transport_http_response.ErrorDTO'
+      summary: Login user
+      tags:
+      - auth
+  /auth/logout:
+    post:
+      consumes:
+      - application/json
+      description: Logout user from the system
+      parameters:
+      - description: Logout's request body
+        in: body
+        name: request
+        schema:
+          $ref: '#/definitions/internal_features_auth_transport_http.LogoutRequest'
+      - description: CSRF token
+        in: header
+        name: X-CSRF-Token
+        required: true
+        type: string
+      responses:
+        "204":
+          description: Logged out user successfully
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_shitaiv1ck_gateway_internal_core_transport_http_response.ErrorDTO'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_shitaiv1ck_gateway_internal_core_transport_http_response.ErrorDTO'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/github_com_shitaiv1ck_gateway_internal_core_transport_http_response.ErrorDTO'
+      summary: Logout user
+      tags:
+      - auth
+  /auth/refresh:
+    post:
+      consumes:
+      - application/json
+      description: Refresh user's session
+      parameters:
+      - description: Refresh's request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/internal_features_auth_transport_http.RefreshRequest'
+      - description: CSRF token
+        in: header
+        name: X-CSRF-Token
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Refreshed session successfully
+          schema:
+            $ref: '#/definitions/internal_features_auth_transport_http.LoginResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_shitaiv1ck_gateway_internal_core_transport_http_response.ErrorDTO'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_shitaiv1ck_gateway_internal_core_transport_http_response.ErrorDTO'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/github_com_shitaiv1ck_gateway_internal_core_transport_http_response.ErrorDTO'
+      summary: Refresh session
+      tags:
+      - auth
+  /auth/register:
+    post:
+      consumes:
+      - application/json
+      description: Register user in the system
+      parameters:
+      - description: Register's request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/internal_features_auth_transport_http.RegisterRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Registered user successfully
+          schema:
+            $ref: '#/definitions/internal_features_auth_transport_http.RegisterResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_shitaiv1ck_gateway_internal_core_transport_http_response.ErrorDTO'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_shitaiv1ck_gateway_internal_core_transport_http_response.ErrorDTO'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/github_com_shitaiv1ck_gateway_internal_core_transport_http_response.ErrorDTO'
+      summary: Register user
+      tags:
+      - auth
+swagger: "2.0"

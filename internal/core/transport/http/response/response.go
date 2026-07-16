@@ -11,8 +11,8 @@ import (
 )
 
 type ErrorDTO struct {
-	Message string `json:"message"`
-	Error   string `json:"error"`
+	Message string `json:"message" example:"short error message"`
+	Error   string `json:"error" example:"full error message"`
 }
 
 type ResponseWriter struct {

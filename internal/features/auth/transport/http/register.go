@@ -11,8 +11,8 @@ import (
 )
 
 type RegisterRequest struct {
-	Email    string `json:"email"`
-	Password string `json:"password"`
+	Email    string `json:"email" example:"example@example.com"`
+	Password string `json:"password" example:"12345678"`
 }
 
 func (r *RegisterRequest) Validate() error {
@@ -28,9 +28,21 @@ func (r *RegisterRequest) Validate() error {
 }
 
 type RegisterResponse struct {
-	UserID int `json:"user_id"`
+	UserID int `json:"user_id" example:"1"`
 }
 
+// Register godoc
+// @Summary Register user
+// @Description Register user in the system
+// @Tags auth
+// @Accept json
+// @Produce json
+// @Param request body RegisterRequest true "Register's request body"
+// @Success 201 {object} RegisterResponse "Registered user successfully"
+// @Failure 400 {object} httpresponse.ErrorDTO "Bad Request"
+// @Failure 409 {object} httpresponse.ErrorDTO "Conflict"
+// @Failure 500 {object} httpresponse.ErrorDTO "Internal Server Error"
+// @Router /auth/register [post]
 func (h *AuthHTTP) RegisterHandler() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		log := logger.FromCtx(r.Context())

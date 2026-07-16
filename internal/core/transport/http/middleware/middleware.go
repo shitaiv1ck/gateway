@@ -5,9 +5,10 @@ import "net/http"
 type requestHeader string
 
 const (
-	auth  requestHeader = "Authorization"
-	reqID requestHeader = "X-Request-ID"
-	csrf  requestHeader = "X-CSRF-Token"
+	auth   requestHeader = "Authorization"
+	reqID  requestHeader = "X-Request-ID"
+	csrf   requestHeader = "X-CSRF-Token"
+	origin requestHeader = "Origin"
 )
 
 type Middleware func(next http.Handler) http.Handler

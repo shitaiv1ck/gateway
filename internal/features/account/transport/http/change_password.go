@@ -12,8 +12,8 @@ import (
 )
 
 type ChangePasswordRequest struct {
-	OldPassword string `json:"old_password"`
-	NewPassword string `json:"new_password"`
+	OldPassword string `json:"old_password" example:"12345678"`
+	NewPassword string `json:"new_password" example:"87654321"`
 }
 
 func (r *ChangePasswordRequest) Validate() error {
@@ -28,6 +28,18 @@ func (r *ChangePasswordRequest) Validate() error {
 	return nil
 }
 
+// ChangePassword godoc
+// @Summary Change password
+// @Description Change user's password
+// @Tags account
+// @Accept json
+// @Param request body ChangePasswordRequest true "ChangePassword's request body"
+// @Param Authorization header string true "JWT-token"
+// @Success 200 "Password changed successfully"
+// @Failure 400 {object} httpresponse.ErrorDTO "Bad Request"
+// @Failure 401 {object} httpresponse.ErrorDTO "Unauthorized"
+// @Failure 500 {object} httpresponse.ErrorDTO "Internal Server Error"
+// @Router /account/change-password [patch]
 func (h *AccountHTTP) ChangePasswordHandler() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		log := logger.FromCtx(r.Context())

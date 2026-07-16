@@ -5,8 +5,11 @@ import (
 	"errors"
 	"net/http"
 
+	"github.com/shitaiv1ck/gateway/docs"
 	"github.com/shitaiv1ck/gateway/internal/core/logger"
 	"github.com/shitaiv1ck/gateway/internal/core/transport/http/middleware"
+
+	httpSwagger "github.com/swaggo/http-swagger"
 )
 
 type HTTPServer struct {
@@ -31,9 +34,21 @@ func (s *HTTPServer) RegisterAPIRouters(routers ...*APIRouter) {
 	}
 }
 
+func (s *HTTPServer) RegisterSwagger() {
+	s.mux.Handle("/swagger/", httpSwagger.Handler(
+		httpSwagger.URL("/swagger/docs.json"),
+	))
+	s.mux.HandleFunc("/swagger/docs.json", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusOK)
+		w.Write([]byte(docs.SwaggerInfo.ReadDoc()))
+	})
+}
+
 func (s *HTTPServer) Run(ctx context.Context) error {
 	handler := middleware.ChainMiddleware(
 		s.mux,
+		middleware.CORS(),
 		middleware.RequestID(),
 		middleware.Logger(s.log),
 		middleware.Trace(),

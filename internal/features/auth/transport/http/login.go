@@ -12,9 +12,9 @@ import (
 )
 
 type LoginRequest struct {
-	Email    string `json:"email"`
-	Password string `json:"password"`
-	AppID    int    `json:"app_id"`
+	Email    string `json:"email" example:"example@example.com"`
+	Password string `json:"password" example:"12345678"`
+	AppID    int    `json:"app_id" example:"1"`
 }
 
 func (r *LoginRequest) Validate() error {
@@ -34,9 +34,21 @@ func (r *LoginRequest) Validate() error {
 }
 
 type LoginResponse struct {
-	AccessToken string `json:"access_token"`
+	AccessToken string `json:"access_token" example:"example.example.example"`
 }
 
+// Login godoc
+// @Summary Login user
+// @Description Login user in the system
+// @Tags auth
+// @Accept json
+// @Produce json
+// @Param request body LoginRequest true "Login's request body"
+// @Success 201 {object} LoginResponse "Logged in user successfully"
+// @Failure 400 {object} httpresponse.ErrorDTO "Bad Request"
+// @Failure 401 {object} httpresponse.ErrorDTO "Unauthorized"
+// @Failure 500 {object} httpresponse.ErrorDTO "Internal Server Error"
+// @Router /auth/login [post]
 func (h *AuthHTTP) LoginHandler() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		log := logger.FromCtx(r.Context())
