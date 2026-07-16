@@ -13,6 +13,11 @@ import (
 	authhttp "github.com/shitaiv1ck/gateway/internal/features/auth/transport/http"
 )
 
+// @title API Gateway
+// @version 1.0
+// @description API Gateway for my some pet-project
+// @host localhost:5050
+// @BasePath /api/v1/
 func main() {
 	ctx, cancel := signal.NotifyContext(context.Background(), syscall.SIGTERM, syscall.SIGINT)
 	defer cancel()
@@ -49,6 +54,7 @@ func main() {
 	log.Debug("init http server...")
 	httpServer := httpserver.NewHTTPServer(httpserver.NewConfigMust(), log)
 	httpServer.RegisterAPIRouters(router)
+	httpServer.RegisterSwagger()
 
 	if err := httpServer.Run(ctx); err != nil {
 		panic(err)

@@ -12,11 +12,11 @@ import (
 )
 
 type RefreshRequest struct {
-	AppID int `json:"app_id"`
+	AppID int `json:"app_id" example:"1"`
 }
 
 type RefreshResponse struct {
-	AccessToken string `json:"access_token"`
+	AccessToken string `json:"access_token" example:"example.example.example"`
 }
 
 func (r *RefreshRequest) Validate() error {
@@ -27,6 +27,19 @@ func (r *RefreshRequest) Validate() error {
 	return nil
 }
 
+// Refresh godoc
+// @Summary Refresh session
+// @Description Refresh user's session
+// @Tags auth
+// @Accept json
+// @Produce json
+// @Param request body RefreshRequest true "Refresh's request body"
+// @Param X-CSRF-Token header string true "CSRF token"
+// @Success 201 {object} LoginResponse "Refreshed session successfully"
+// @Failure 400 {object} httpresponse.ErrorDTO "Bad Request"
+// @Failure 401 {object} httpresponse.ErrorDTO "Unauthorized"
+// @Failure 500 {object} httpresponse.ErrorDTO "Internal Server Error"
+// @Router /auth/refresh [post]
 func (h *AuthHTTP) RefreshHandler() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		log := logger.FromCtx(r.Context())

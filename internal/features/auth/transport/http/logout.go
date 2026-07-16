@@ -9,9 +9,21 @@ import (
 )
 
 type LogoutRequest struct {
-	AccessToken string `json:"access_token"`
+	AccessToken string `json:"access_token" example:"example.example.example"`
 }
 
+// Logout godoc
+// @Summary Logout user
+// @Description Logout user from the system
+// @Tags auth
+// @Accept json
+// @Param request body LogoutRequest false "Logout's request body"
+// @Param X-CSRF-Token header string true "CSRF token"
+// @Success 204 "Logged out user successfully"
+// @Failure 400 {object} httpresponse.ErrorDTO "Bad Request"
+// @Failure 401 {object} httpresponse.ErrorDTO "Unauthorized"
+// @Failure 500 {object} httpresponse.ErrorDTO "Internal Server Error"
+// @Router /auth/logout [post]
 func (h *AuthHTTP) LogoutHandler() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		log := logger.FromCtx(r.Context())

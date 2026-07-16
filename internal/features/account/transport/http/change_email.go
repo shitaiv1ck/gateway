@@ -12,8 +12,8 @@ import (
 )
 
 type ChangeEmailRequest struct {
-	Password string `json:"password"`
-	NewEmail string `json:"new_email"`
+	Password string `json:"password" example:"12345678"`
+	NewEmail string `json:"new_email" example:"new@new.example"`
 }
 
 func (r *ChangeEmailRequest) Validate() error {
@@ -28,6 +28,19 @@ func (r *ChangeEmailRequest) Validate() error {
 	return nil
 }
 
+// ChangeEmail godoc
+// @Summary Change email
+// @Description Change user's email
+// @Tags account
+// @Accept json
+// @Param request body ChangeEmailRequest true "ChangeEmail's request body"
+// @Param Authorization header string true "JWT token"
+// @Success 200 "Email changed successfully"
+// @Failure 400 {object} httpresponse.ErrorDTO "Bad Request"
+// @Failure 401 {object} httpresponse.ErrorDTO "Unauthorized"
+// @Failure 409 {object} httpresponse.ErrorDTO "Conflict"
+// @Failure 500 {object} httpresponse.ErrorDTO "Internal Server Error"
+// @Router /account/change-email [patch]
 func (h *AccountHTTP) ChangeEmailHandler() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		log := logger.FromCtx(r.Context())
